@@ -1,31 +1,10 @@
-import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
+import { useApiData } from '../hooks/useApiData.js';
 
-type Entry = { teamName: string; totalPoints: number; rank: number };
-type LeaderboardResponse = { leaderboard: Entry[] };
+type LeaderboardEntry = { teamName: string; totalPoints: number; rank: number };
+type LeaderboardResponse = { leaderboard: LeaderboardEntry[] };
 
 export default function Leaderboard() {
-  const [data, setData] = useState<LeaderboardResponse>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
-
-  useEffect(() => {
-    let active = true;
-    getJson<LeaderboardResponse>('/api/leaderboard')
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : 'Unexpected API error');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  const { data, loading, error } = useApiData<LeaderboardResponse>('/api/leaderboard');
   return (
     <section className="card">
       <div className="card-body">
