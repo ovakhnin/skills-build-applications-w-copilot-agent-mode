@@ -1,10 +1,30 @@
-import { useApiData } from '../hooks/useApiData.js';
+import { useEffect, useState } from 'react';
+import { getJson } from '../api/client.js';
 
 type Activity = { type: string; minutes: number; points: number };
 type ActivityResponse = { activities: Activity[] };
 
 export default function Activities() {
-  const { data, loading, error } = useApiData<ActivityResponse>('/api/activities');
+  const [data, setData] = useState<ActivityResponse>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    let active = true;
+    getJson<ActivityResponse>('/api/activities')
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : 'Unexpected API error');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="card">
